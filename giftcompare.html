@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gift Tracker">
+<meta name="theme-color" content="#542c82">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23542c82'/%3E%3Ctext x='50' y='67' font-size='54' text-anchor='middle'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23542c82'/%3E%3Ctext x='90' y='118' font-size='96' text-anchor='middle'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
+<title>Gift Market Tracker</title>
+<style>
+:root{
+  --purple:#542c82;
+  --purple-mid:#653a91;
+  --purple-soft:#f0e7fa;
+  --green:#16865c;
+  --green-soft:#e6f6ef;
+  --red:#b91c1c;
+  --red-soft:#fee2e2;
+  --bg:#f4f5f9;
+  --card:#ffffff;
+  --border:#e3e5ec;
+  --text:#1f2328;
+  --muted:#646a75;
+  --radius:14px;
+}
+
+*{box-sizing:border-box}
+
+html{
+  -webkit-text-size-adjust:100%;
+  overflow-x:clip;
+}
+
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100dvh;
+  overflow-x:clip;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));
+}
+
+header{
+  background:linear-gradient(135deg,#542c82,#6f3ca8);
+  color:#fff;
+  padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 16px calc(16px + env(safe-area-inset-left));
+  text-align:center;
+}
+
+header h1{
+  margin:0 0 6px;
+  font-size:clamp(20px,5vw,26px);
+  line-height:1.2;
+}
+
+header p{
+  margin:0;
+  color:#e8ddf5;
+  font-size:13px;
+}
+
+.status-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin-top:10px;
+  padding:5px 11px;
+  border-radius:999px;
+  background:rgba(255,255,255,0.16);
+  color:#fff;
+  font-size:12px;
+  font-weight:600;
+}
+
+.status-dot{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#4ade80;
+  flex:0 0 auto;
+}
+
+.status-pill.offline .status-dot{
+  background:#fbbf24;
+}
+
+.container{
+  width:100%;
+  max-width:960px;
+  margin:0 auto;
+  padding:12px max(12px,env(safe-area-inset-right)) 16px max(12px,env(safe-area-inset-left));
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  margin-bottom:14px;
+}
+
+.stat{
+  background:var(--card);
+  border-radius:12px;
+  padding:12px 6px;
+  text-align:center;
+  box-shadow:0 2px 8px rgba(0,0,0,0.04);
+  min-width:0;
+}
+
+.stat strong{
+  display:block;
+  font-size:clamp(16px,4.2vw,21px);
+  color:var(--purple-mid);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.stat span{
+  display:block;
+  margin-top:2px;
+  font-size:11px;
+  color:var(--muted);
+}
+
+.panel{
+  background:var(--card);
+  padding:16px;
+  border-radius:var(--radius);
+  margin-bottom:14px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.05);
+  min-width:0;
+}
+
+.panel-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:12px;
+}
+
+.panel-header h2{
+  margin:0;
+  font-size:18px;
+}
+
+.toggle-btn{
+  width:auto;
+  min-height:38px;
+  padding:8px 12px;
+  font-size:13px;
+  background:var(--purple-soft);
+  color:var(--purple);
+  border-radius:999px;
+}
+
+h2{
+  font-size:18px;
+  margin:0 0 12px;
+}
+
+label{
+  font-size:13px;
+  font-weight:700;
+  display:block;
+  margin:12px 0 6px;
+}
+
+.optional-tag{
+  font-weight:500;
+  color:var(--muted);
+  font-size:12px;
+}
+
+input,select,textarea{
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  min-height:44px;
+  padding:10px 12px;
+  border:1px solid #d7d9e2;
+  border-radius:10px;
+  font-size:16px;
+  line-height:1.35;
+  background:#fff;
+  color:var(--text);
+  font-family:inherit;
+}
+
+input[type="file"]{
+  padding:9px 10px;
+  font-size:15px;
+}
+
+textarea{
+  resize:vertical;
+  min-height:68px;
+}
+
+button{
+  border:0;
+  min-height:44px;
+  padding:10px 14px;
+  border-radius:10px;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  font-family:inherit;
+}
+
+button:active{
+  transform:scale(0.98);
+}
+
+.primary{
+  background:var(--purple-mid);
+  color:#fff;
+  width:100%;
+  margin-top:16px;
+}
+
+.secondary{
+  background:#eef0f4;
+  color:#2b2f36;
+}
+
+.green{
+  background:var(--green);
+  color:#fff;
+}
+
+.red{
+  background:var(--red-soft);
+  color:var(--red);
+}
+
+.purple-soft{
+  background:var(--purple-soft);
+  color:var(--purple);
+}
+
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+@media(max-width:480px){
+  .form-grid{
+    grid-template-columns:1fr;
+    gap:0;
+  }
+}
+
+.qty-control{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.qty-control button{
+  width:44px;
+  min-width:44px;
+  padding:0;
+  font-size:20px;
+  line-height:1;
+  background:var(--purple-soft);
+  color:var(--purple);
+  flex:0 0 auto;
+}
+
+.qty-control input{
+  text-align:center;
+  font-weight:700;
+  flex:1;
+}
+
+.photo-preview-wrap{
+  display:none;
+  margin-top:10px;
+  position:relative;
+}
+
+.photo-preview-wrap.visible{
+  display:block;
+}
+
+.photo-preview-wrap img{
+  width:100%;
+  max-height:220px;
+  object-fit:contain;
+  border-radius:10px;
+  background:#f0f1f5;
+  display:block;
+}
+
+.photo-meta{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-top:6px;
+  font-size:12px;
+  color:var(--muted);
+}
+
+.photo-meta button{
+  min-height:34px;
+  padding:6px 10px;
+  font-size:12px;
+}
+
+.toolbar{
+  display:grid;
+  grid-template-columns:2fr 1fr 1fr 1fr;
+  gap:8px;
+  margin-bottom:14px;
+}
+
+@media(max-width:720px){
+  .toolbar{
+    grid-template-columns:1fr 1fr;
+  }
+  .toolbar input{
+    grid-column:1 / -1;
+  }
+}
+
+#giftList{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(265px,1fr));
+  gap:12px;
+}
+
+@media(max-width:560px){
+  #giftList{
+    grid-template-columns:1fr;
+  }
+}
+
+.gift{
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  background:#fff;
+}
+
+.gift.is-selected{
+  border-color:var(--green);
+  box-shadow:0 0 0 1px rgba(22,134,92,0.18);
+}
+
+.gift-media{
+  width:100%;
+  height:185px;
+  border-radius:10px;
+  background:#f0f1f5;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+}
+
+.gift-media img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  cursor:zoom-in;
+}
+
+.gift-media .no-photo{
+  color:#8d939e;
+  font-size:13px;
+  text-align:center;
+  padding:12px;
+}
+
+.gift h3{
+  margin:10px 0 4px;
+  font-size:17px;
+  line-height:1.3;
+  overflow-wrap:anywhere;
+}
+
+.price-row{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-bottom:6px;
+}
+
+.price{
+  font-size:21px;
+  font-weight:800;
+  color:var(--green);
+}
+
+.line-subtotal{
+  font-size:12px;
+  font-weight:700;
+  color:var(--purple);
+  background:var(--purple-soft);
+  padding:3px 8px;
+  border-radius:999px;
+}
+
+.muted{
+  font-size:13px;
+  color:var(--muted);
+  line-height:1.55;
+  overflow-wrap:anywhere;
+}
+
+.gift-details{
+  margin:4px 0 8px;
+  white-space:pre-line;
+}
+
+.timestamp-line{
+  font-size:11.5px;
+  color:#5b6170;
+  background:#f6f7fa;
+  padding:6px 8px;
+  border-radius:8px;
+  margin-bottom:8px;
+  line-height:1.45;
+}
+
+.badges{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-bottom:8px;
+}
+
+.badge{
+  font-size:11px;
+  font-weight:700;
+  padding:4px 9px;
+  background:var(--purple-soft);
+  color:var(--purple);
+  border-radius:999px;
+}
+
+.badge.green-badge{
+  background:var(--green-soft);
+  color:var(--green);
+}
+
+.badge.occasion-badge{
+  background:#fef3c7;
+  color:#92400e;
+}
+
+.card-qty-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin:4px 0 10px;
+  padding:6px 8px;
+  background:#fafafd;
+  border:1px solid var(--border);
+  border-radius:10px;
+}
+
+.card-qty-row span{
+  font-size:13px;
+  font-weight:700;
+  color:var(--text);
+}
+
+.card-qty-stepper{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.card-qty-stepper button{
+  width:38px;
+  min-width:38px;
+  min-height:38px;
+  padding:0;
+  font-size:18px;
+  border-radius:8px;
+  background:var(--purple-soft);
+  color:var(--purple);
+}
+
+.card-qty-stepper strong{
+  min-width:24px;
+  text-align:center;
+  font-size:15px;
+}
+
+.actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+  margin-top:auto;
+}
+
+.actions button{
+  width:100%;
+  font-size:13px;
+  padding:8px 10px;
+}
+
+.empty{
+  grid-column:1 / -1;
+  text-align:center;
+  color:var(--muted);
+  padding:26px 12px;
+}
+
+.final-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:10px;
+  padding:8px 0;
+  border-bottom:1px solid #f0f1f5;
+  font-size:14px;
+  color:var(--text);
+}
+
+.final-item:last-child{
+  border-bottom:0;
+}
+
+.final-item-meta{
+  font-size:12px;
+  color:var(--muted);
+  margin-top:2px;
+}
+
+.final-actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-top:12px;
+}
+
+@media(max-width:520px){
+  .final-actions{
+    grid-template-columns:1fr;
+  }
+}
+
+.final-actions button{
+  width:100%;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  margin:0;
+}
+
+.sticky-bar{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  background:rgba(255,255,255,0.96);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  border-top:1px solid var(--border);
+  padding:8px max(14px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  z-index:20;
+  box-shadow:0 -2px 12px rgba(0,0,0,0.06);
+}
+
+.sticky-bar-info{
+  min-width:0;
+}
+
+.sticky-bar-info strong{
+  display:block;
+  font-size:15px;
+  color:var(--green);
+}
+
+.sticky-bar-info span{
+  display:block;
+  font-size:12px;
+  color:var(--muted);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.sticky-bar button{
+  flex:0 0 auto;
+  min-height:40px;
+  padding:8px 14px;
+  font-size:13px;
+}
+
+footer{
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  padding:16px 12px 24px;
+}
+
+/* Native Modal Dialogs */
+dialog{
+  border:0;
+  border-radius:16px;
+  padding:0;
+  margin:auto;
+  max-width:none;
+  width:min(540px,calc(100vw - 24px));
+  max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  background:#fff;
+  color:var(--text);
+  box-shadow:0 16px 48px rgba(0,0,0,0.28);
+}
+
+dialog:modal{
+  overscroll-behavior:contain;
+}
+
+dialog::backdrop{
+  background:rgba(20,12,34,0.58);
+  backdrop-filter:blur(2px);
+  -webkit-backdrop-filter:blur(2px);
+  overflow:hidden;
+  overscroll-behavior:contain;
+}
+
+.dialog-header{
+  position:sticky;
+  top:0;
+  background:#fff;
+  padding:14px 16px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  z-index:2;
+}
+
+.dialog-header h1{
+  margin:0;
+  font-size:18px;
+}
+
+.dialog-close{
+  width:40px;
+  min-width:40px;
+  min-height:40px;
+  padding:0;
+  border-radius:999px;
+  background:#f1f2f6;
+  color:#333;
+  font-size:18px;
+}
+
+.dialog-body{
+  padding:14px 16px 18px;
+}
+
+.dialog-footer{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-top:16px;
+}
+
+#photoDialog{
+  width:min(760px,calc(100vw - 20px));
+  background:#111;
+  color:#fff;
+}
+
+#photoDialog img{
+  width:100%;
+  max-height:75dvh;
+  object-fit:contain;
+  display:block;
+  border-radius:10px;
+}
+
+#photoDialog .dialog-header{
+  background:#111;
+  border-bottom-color:#2a2a2e;
+}
+
+#photoDialog .dialog-close{
+  background:#2a2a2e;
+  color:#fff;
+}
+
+.hidden-input{
+  display:none;
+}
+
+@media print{
+  body{
+    background:#fff;
+    padding-bottom:0;
+  }
+  header{
+    background:#542c82 !important;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  .no-print,
+  .toolbar,
+  .actions,
+  .card-qty-stepper button,
+  .final-actions,
+  .sticky-bar,
+  .status-pill,
+  dialog{
+    display:none !important;
+  }
+  .panel{
+    box-shadow:none;
+    border:1px solid #ddd;
+  }
+  #giftList{
+    grid-template-columns:repeat(2,1fr);
+  }
+  .gift{
+    break-inside:avoid;
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎁 Gift Market Tracker</h1>
+  <p>Capture • Compare • Choose the Best Gift</p>
+  <div id="offlineStatus" class="status-pill" aria-live="polite">
+    <span class="status-dot" aria-hidden="true"></span>
+    <span id="offlineText">Offline Ready • Saved in Browser</span>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="stats" aria-label="Gift Summary">
+    <div class="stat"><strong id="total">0</strong><span>Total Gifts</span></div>
+    <div class="stat"><strong id="lowest">₹0</strong><span>Lowest Price</span></div>
+    <div class="stat"><strong id="selected">0</strong><span>Selected Items</span></div>
+  </section>
+
+  <section class="panel no-print" aria-labelledby="addHeading">
+    <div class="panel-header">
+      <h2 id="addHeading">📸 Add New Gift</h2>
+      <button type="button" id="toggleFormBtn" class="toggle-btn" aria-expanded="true">Hide Form</button>
+    </div>
+
+    <form id="giftForm">
+      <label for="photo">Gift Photo <span class="optional-tag">(Optional • Camera or Gallery)</span></label>
+      <input type="file" id="photo" accept="image/*">
+      <div id="previewWrap" class="photo-preview-wrap">
+        <img id="preview" alt="Gift preview">
+        <div class="photo-meta">
+          <span id="photoInfo">Ready</span>
+          <button type="button" id="clearPhotoBtn" class="red">Remove Photo</button>
+        </div>
+      </div>
+
+      <label for="name">Gift Name</label>
+      <input id="name" placeholder="Example: Teddy Bear" required autocomplete="off">
+
+      <div class="form-grid">
+        <div>
+          <label for="category">Gift Category</label>
+          <select id="category">
+            <option>General</option>
+            <option>Home Decor</option>
+            <option>Toys</option>
+            <option>Clothing</option>
+            <option>Jewellery</option>
+            <option>Electronics</option>
+            <option>Kitchen Items</option>
+            <option>Showpieces</option>
+            <option>Personalized Gifts</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="recipient">Recipient / Occasion <span class="optional-tag">(Optional)</span></label>
+          <input id="recipient" placeholder="e.g. Mom, Wedding, Diwali" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label for="price">Price per Item (₹)</label>
+          <input id="price" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Enter price" required>
+        </div>
+
+        <div>
+          <label for="quantity">Quantity</label>
+          <div class="qty-control">
+            <button type="button" id="addQtyMinus" aria-label="Decrease quantity">−</button>
+            <input id="quantity" type="number" inputmode="numeric" min="1" step="1" value="1" required>
+            <button type="button" id="addQtyPlus" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label for="shop">Shop Name</label>
+          <input id="shop" placeholder="Enter shop name" required autocomplete="off">
+        </div>
+
+        <div>
+          <label for="location">Shop Location <span class="optional-tag">(Optional)</span></label>
+          <input id="location" placeholder="Market / Street / Area" autocomplete="off">
+        </div>
+      </div>
+
+      <label for="notes">Additional Notes <span class="optional-tag">(Optional)</span></label>
+      <textarea id="notes" rows="2" placeholder="Quality, discount, size, colour etc."></textarea>
+
+      <button class="primary" id="saveBtn" type="submit">＋ Save This Gift</button>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="compareHeading">
+    <h2 id="compareHeading">🔎 Compare Your Gifts</h2>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search gift, shop, recipient, notes...">
+      <select id="categoryFilter" aria-label="Filter by category">
+        <option value="all">All Categories</option>
+        <option>General</option>
+        <option>Home Decor</option>
+        <option>Toys</option>
+        <option>Clothing</option>
+        <option>Jewellery</option>
+        <option>Electronics</option>
+        <option>Kitchen Items</option>
+        <option>Showpieces</option>
+        <option>Personalized Gifts</option>
+        <option>Other</option>
+      </select>
+      <select id="sort" aria-label="Sort gifts">
+        <option value="new">Recently Added</option>
+        <option value="low">Price: Low to High</option>
+        <option value="high">Price: High to Low</option>
+        <option value="totalLow">Total (Price × Qty): Low</option>
+        <option value="name">Gift Name</option>
+      </select>
+      <select id="filter" aria-label="Filter by status">
+        <option value="all">All Gifts</option>
+        <option value="shortlist">Shortlisted</option>
+        <option value="selected">Final Selection</option>
+      </select>
+    </div>
+
+    <div id="giftList">
+      <div class="empty">Your gifts will appear here.</div>
+    </div>
+  </section>
+
+  <section class="panel" id="finalSection" aria-labelledby="finalHeading">
+    <h2 id="finalHeading">📋 Final Gift Selection</h2>
+    <p class="muted">Mark gifts using the Select button and adjust quantities anytime.</p>
+    <div id="finalList" class="muted">No gifts selected yet.</div>
+    <h3 id="finalTotal">Total: ₹0</h3>
+
+    <div class="final-actions">
+      <button type="button" class="green" id="exportCsvBtn">⬇ Download Report (CSV)</button>
+      <button type="button" class="purple-soft" id="shareSummaryBtn">📤 Share / Copy List</button>
+      <button type="button" class="secondary" id="printBtn">🖨 Print Comparison</button>
+      <button type="button" class="secondary" id="exportJsonBtn">💾 Backup Data (JSON)</button>
+      <button type="button" class="secondary" id="importJsonBtn">📂 Restore Backup (JSON)</button>
+      <input id="importJsonInput" class="hidden-input" type="file" accept="application/json,.json">
+    </div>
+  </section>
+
+</main>
+
+<div class="sticky-bar no-print" id="stickyBar">
+  <div class="sticky-bar-info">
+    <strong id="stickyTotal">Selected: ₹0</strong>
+    <span id="stickyCount">0 gifts • 0 total units</span>
+  </div>
+  <button type="button" class="green" id="jumpFinalBtn">View Final ↓</button>
+</div>
+
+<footer>Gift Market Tracker • Stored locally in browser • Timestamps in IST</footer>
+
+<!-- Edit Gift Modal -->
+<dialog id="editDialog" aria-labelledby="editDialogTitle">
+  <div class="dialog-header">
+    <h1 id="editDialogTitle">✏️ Edit Gift</h1>
+    <button type="button" class="dialog-close" id="closeEditBtn" aria-label="Close edit dialog">✕</button>
+  </div>
+  <form id="editForm" class="dialog-body">
+
+    <label for="editPhoto">Change Photo <span class="optional-tag">(Optional)</span></label>
+    <input type="file" id="editPhoto" accept="image/*">
+    <div id="editPreviewWrap" class="photo-preview-wrap">
+      <img id="editPreview" alt="Edit gift preview">
+      <div class="photo-meta">
+        <span id="editPhotoInfo">Current photo</span>
+        <button type="button" id="editClearPhotoBtn" class="red">Remove Photo</button>
+      </div>
+    </div>
+
+    <label for="editName">Gift Name</label>
+    <input id="editName" required autocomplete="off">
+
+    <div class="form-grid">
+      <div>
+        <label for="editCategory">Gift Category</label>
+        <select id="editCategory">
+          <option>General</option>
+          <option>Home Decor</option>
+          <option>Toys</option>
+          <option>Clothing</option>
+          <option>Jewellery</option>
+          <option>Electronics</option>
+          <option>Kitchen Items</option>
+          <option>Showpieces</option>
+          <option>Personalized Gifts</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="editRecipient">Recipient / Occasion <span class="optional-tag">(Optional)</span></label>
+        <input id="editRecipient" placeholder="e.g. Mom, Wedding, Diwali" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div>
+        <label for="editPrice">Price per Item (₹)</label>
+        <input id="editPrice" type="number" inputmode="decimal" min="0" step="0.01" required>
+      </div>
+
+      <div>
+        <label for="editQuantity">Quantity</label>
+        <div class="qty-control">
+          <button type="button" id="editQtyMinus" aria-label="Decrease quantity">−</button>
+          <input id="editQuantity" type="number" inputmode="numeric" min="1" step="1" required>
+          <button type="button" id="editQtyPlus" aria-label="Increase quantity">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div>
+        <label for="editShop">Shop Name</label>
+        <input id="editShop" required autocomplete="off">
+      </div>
+
+      <div>
+        <label for="editLocation">Shop Location <span class="optional-tag">(Optional)</span></label>
+        <input id="editLocation" autocomplete="off">
+      </div>
+    </div>
+
+    <label for="editNotes">Additional Notes <span class="optional-tag">(Optional)</span></label>
+    <textarea id="editNotes" rows="2"></textarea>
+
+    <div class="dialog-footer">
+      <button type="button" class="secondary" id="cancelEditBtn">Cancel</button>
+      <button type="submit" class="green" id="updateGiftBtn">Save Changes</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Photo Zoom Lightbox -->
+<dialog id="photoDialog" closedby="any" aria-labelledby="photoDialogTitle">
+  <div class="dialog-header">
+    <h1 id="photoDialogTitle">Gift Photo</h1>
+    <button type="button" class="dialog-close" id="closePhotoBtn" aria-label="Close photo preview">✕</button>
+  </div>
+  <div class="dialog-body">
+    <img id="zoomedImg" alt="Full size gift photo">
+  </div>
+</dialog>
+
+<script>
+const DB_NAME = "GiftMarketDB";
+const STORE_NAME = "gifts";
+const FORM_COLLAPSE_KEY = "giftTrackerFormCollapsed";
+
+let db = null;
+let gifts = [];
+let photoData = "";
+let isCompressingAdd = false;
+let editPhotoData = "";
+let isCompressingEdit = false;
+
+/* ---------- IST Timestamp Formatting ---------- */
+function formatIST(ts = Date.now()) {
+  const date = new Date(ts);
+  try {
+    const formatted = new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true
+    }).format(date);
+    return formatted.replace(/\bam\b/i, "AM").replace(/\bpm\b/i, "PM") + " IST";
+  } catch {
+    const ist = new Date(date.getTime() + 330 * 60000);
+    const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const dd = String(ist.getUTCDate()).padStart(2, "0");
+    const mmm = months[ist.getUTCMonth()];
+    const yyyy = ist.getUTCFullYear();
+    let h = ist.getUTCHours();
+    const ampm = h >= 12 ? "PM" : "AM";
+    h = h % 12 || 12;
+    const mm = String(ist.getUTCMinutes()).padStart(2, "0");
+    return `${dd} ${mmm} ${yyyy}, ${String(h).padStart(2, "0")}:${mm} ${ampm} IST`;
+  }
+}
+
+function getGiftCreatedLabel(g) {
+  if (g.istDate) return g.istDate;
+  if (g.createdAt) return formatIST(g.createdAt);
+  return g.date ? `${g.date} (Legacy)` : formatIST(g.id || Date.now());
+}
+
+function normalizeGift(g) {
+  const qty = Math.max(1, Math.floor(Number(g.quantity) || 1));
+  const createdAt = Number(g.createdAt) || Math.floor(Number(g.id)) || Date.now();
+  return {
+    ...g,
+    photo: g.photo || "",
+    recipient: (g.recipient || "").trim(),
+    location: (g.location || "").trim(),
+    notes: (g.notes || "").trim(),
+    price: Number(g.price) || 0,
+    quantity: qty,
+    shortlist: Boolean(g.shortlist),
+    selected: Boolean(g.selected),
+    createdAt,
+    istDate: g.istDate || (g.date && !g.createdAt ? `${g.date}` : formatIST(createdAt)),
+    updatedAt: Number(g.updatedAt) || createdAt,
+    istUpdated: g.istUpdated || ""
+  };
+}
+
+/* ---------- Offline & Persistent Browser Storage ---------- */
+function updateOnlineStatus() {
+  const pill = document.getElementById("offlineStatus");
+  const text = document.getElementById("offlineText");
+  if (navigator.onLine) {
+    pill.classList.remove("offline");
+    text.textContent = "Offline Ready • Saved in Browser";
+  } else {
+    pill.classList.add("offline");
+    text.textContent = "Offline Mode • Works Normally";
+  }
+}
+
+window.addEventListener("online", updateOnlineStatus);
+window.addEventListener("offline", updateOnlineStatus);
+updateOnlineStatus();
+
+if (navigator.storage && typeof navigator.storage.persist === "function") {
+  navigator.storage.persist().catch(() => {});
+}
+
+const request = indexedDB.open(DB_NAME, 1);
+
+request.onupgradeneeded = e => {
+  const database = e.target.result;
+  if (!database.objectStoreNames.contains(STORE_NAME)) {
+    database.createObjectStore(STORE_NAME, { keyPath: "id" });
+  }
+};
+
+request.onsuccess = e => {
+  db = e.target.result;
+  loadGifts();
+};
+
+request.onerror = () => {
+  alert("Could not open browser storage. Please ensure cookies/site data are enabled.");
+};
+
+function saveDB(gift) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    tx.objectStore(STORE_NAME).put(gift);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error || new Error("Save failed"));
+  });
+}
+
+function loadGifts() {
+  if (!db) return;
+  const tx = db.transaction(STORE_NAME, "readonly");
+  const req = tx.objectStore(STORE_NAME).getAll();
+  req.onsuccess = () => {
+    gifts = (req.result || []).map(normalizeGift);
+    syncFormCollapseDefault();
+    render();
+  };
+}
+
+function deleteDB(id) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    tx.objectStore(STORE_NAME).delete(id);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error || new Error("Delete failed"));
+  });
+}
+
+/* ---------- Collapsible Add Form ---------- */
+const giftFormEl = document.getElementById("giftForm");
+const toggleFormBtn = document.getElementById("toggleFormBtn");
+
+function setFormCollapsed(collapsed) {
+  giftFormEl.style.display = collapsed ? "none" : "block";
+  toggleFormBtn.textContent = collapsed ? "＋ Add Gift" : "Hide Form";
+  toggleFormBtn.setAttribute("aria-expanded", String(!collapsed));
+  try {
+    localStorage.setItem(FORM_COLLAPSE_KEY, collapsed ? "1" : "0");
+  } catch {}
+}
+
+function syncFormCollapseDefault() {
+  try {
+    const saved = localStorage.getItem(FORM_COLLAPSE_KEY);
+    if (saved === "1" && gifts.length > 0) setFormCollapsed(true);
+    else if (saved === "0") setFormCollapsed(false);
+  } catch {}
+}
+
+toggleFormBtn.addEventListener("click", () => {
+  const isHidden = giftFormEl.style.display === "none";
+  setFormCollapsed(!isHidden);
+});
+
+/* ---------- Image Compression for iPhone/Mobile ---------- */
+function readAndCompressImage(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith("image/")) {
+      reject(new Error("Please select an image file."));
+      return;
+    }
+    if (file.size > 20 * 1024 * 1024) {
+      reject(new Error("Please choose a photo smaller than 20 MB."));
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read photo."));
+    reader.onload = () => {
+      const originalDataUrl = reader.result;
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const maxDim = 1000;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width >= height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressed = canvas.toDataURL("image/jpeg", 0.78);
+          resolve({
+            dataUrl: compressed.length < originalDataUrl.length ? compressed : originalDataUrl,
+            approxKB: Math.round((compressed.length * 0.75) / 1024)
+          });
+        } catch {
+          resolve({
+            dataUrl: originalDataUrl,
+            approxKB: Math.round((originalDataUrl.length * 0.75) / 1024)
+          });
+        }
+      };
+      img.onerror = () => resolve({
+        dataUrl: originalDataUrl,
+        approxKB: Math.round((originalDataUrl.length * 0.75) / 1024)
+      });
+      img.src = originalDataUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function updatePreviewUI(wrapId, imgId, infoId, dataUrl, infoText) {
+  const wrap = document.getElementById(wrapId);
+  const img = document.getElementById(imgId);
+  const info = document.getElementById(infoId);
+  if (dataUrl) {
+    img.src = dataUrl;
+    info.textContent = infoText || "Photo attached";
+    wrap.classList.add("visible");
+  } else {
+    img.removeAttribute("src");
+    wrap.classList.remove("visible");
+  }
+}
+
+document.getElementById("photo").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  isCompressingAdd = true;
+  document.getElementById("saveBtn").disabled = true;
+  try {
+    const res = await readAndCompressImage(file);
+    photoData = res.dataUrl;
+    updatePreviewUI("previewWrap", "preview", "photoInfo", photoData, `Optimized (~${res.approxKB} KB)`);
+  } catch (err) {
+    alert(err.message);
+    e.target.value = "";
+  } finally {
+    isCompressingAdd = false;
+    document.getElementById("saveBtn").disabled = false;
+  }
+});
+
+document.getElementById("clearPhotoBtn").addEventListener("click", () => {
+  photoData = "";
+  document.getElementById("photo").value = "";
+  updatePreviewUI("previewWrap", "preview", "photoInfo", "");
+});
+
+/* ---------- Quantity Steppers ---------- */
+function bindQtyStepper(inputId, minusId, plusId) {
+  const input = document.getElementById(inputId);
+  document.getElementById(minusId).addEventListener("click", () => {
+    const cur = Math.max(1, Math.floor(Number(input.value) || 1));
+    input.value = Math.max(1, cur - 1);
+  });
+  document.getElementById(plusId).addEventListener("click", () => {
+    const cur = Math.max(1, Math.floor(Number(input.value) || 1));
+    input.value = cur + 1;
+  });
+}
+
+bindQtyStepper("quantity", "addQtyMinus", "addQtyPlus");
+bindQtyStepper("editQuantity", "editQtyMinus", "editQtyPlus");
+
+/* ---------- Add New Gift ---------- */
+giftFormEl.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!db) {
+    alert("Storage is still loading. Please try again.");
+    return;
+  }
+  if (isCompressingAdd) {
+    alert("Photo is still optimizing. Please wait a second.");
+    return;
+  }
+
+  const now = Date.now();
+  const gift = normalizeGift({
+    id: now + Math.random(),
+    photo: photoData,
+    name: document.getElementById("name").value.trim(),
+    category: document.getElementById("category").value,
+    recipient: document.getElementById("recipient").value.trim(),
+    price: Number(document.getElementById("price").value),
+    quantity: Math.max(1, Math.floor(Number(document.getElementById("quantity").value) || 1)),
+    shop: document.getElementById("shop").value.trim(),
+    location: document.getElementById("location").value.trim(),
+    notes: document.getElementById("notes").value.trim(),
+    shortlist: false,
+    selected: false,
+    createdAt: now,
+    istDate: formatIST(now),
+    updatedAt: now,
+    istUpdated: ""
+  });
+
+  if (!gift.name || !gift.shop || !Number.isFinite(gift.price) || gift.price < 0) {
+    alert("Please enter valid gift name, shop name, and price.");
+    return;
+  }
+
+  try {
+    await saveDB(gift);
+    gifts.push(gift);
+    giftFormEl.reset();
+    document.getElementById("quantity").value = "1";
+    photoData = "";
+    updatePreviewUI("previewWrap", "preview", "photoInfo", "");
+    render();
+    document.getElementById("compareHeading").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch {
+    alert("Unable to save. Your browser storage may be full.");
+  }
+});
+
+/* ---------- Helpers & Card Updates ---------- */
+function money(n) {
+  return "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+}
+
+async function toggleGiftField(id, field) {
+  const g = gifts.find(x => x.id === id);
+  if (!g) return;
+  g[field] = !g[field];
+  await saveDB(g);
+  render();
+}
+
+async function changeCardQuantity(id, delta) {
+  const g = gifts.find(x => x.id === id);
+  if (!g) return;
+  const nextQty = Math.max(1, (g.quantity || 1) + delta);
+  if (nextQty === g.quantity) return;
+  const now = Date.now();
+  g.quantity = nextQty;
+  g.updatedAt = now;
+  g.istUpdated = formatIST(now);
+  await saveDB(g);
+  render();
+}
+
+async function removeGift(id) {
+  if (!confirm("Delete this gift?")) return;
+  await deleteDB(id);
+  gifts = gifts.filter(x => x.id !== id);
+  render();
+}
+
+/* ---------- Edit Modal ---------- */
+const editDialog = document.getElementById("editDialog");
+const editForm = document.getElementById("editForm");
+let editingGiftId = null;
+
+function openEditModal(id) {
+  const g = gifts.find(x => x.id === id);
+  if (!g) return;
+
+  editingGiftId = g.id;
+  document.getElementById("editName").value = g.name;
+  const editCatEl = document.getElementById("editCategory");
+  const hasCat = Array.from(editCatEl.options).some(opt => opt.value === g.category);
+  editCatEl.value = hasCat ? g.category : "General";
+  document.getElementById("editRecipient").value = g.recipient || "";
+  document.getElementById("editPrice").value = g.price;
+  document.getElementById("editQuantity").value = g.quantity || 1;
+  document.getElementById("editShop").value = g.shop;
+  document.getElementById("editLocation").value = g.location || "";
+  document.getElementById("editNotes").value = g.notes || "";
+  document.getElementById("editPhoto").value = "";
+
+  editPhotoData = g.photo || "";
+  updatePreviewUI(
+    "editPreviewWrap",
+    "editPreview",
+    "editPhotoInfo",
+    editPhotoData,
+    editPhotoData ? "Current photo" : ""
+  );
+
+  editDialog.showModal();
+  document.getElementById("editName").focus();
+}
+
+document.getElementById("editPhoto").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  isCompressingEdit = true;
+  document.getElementById("updateGiftBtn").disabled = true;
+  try {
+    const res = await readAndCompressImage(file);
+    editPhotoData = res.dataUrl;
+    updatePreviewUI("editPreviewWrap", "editPreview", "editPhotoInfo", editPhotoData, `Updated (~${res.approxKB} KB)`);
+  } catch (err) {
+    alert(err.message);
+    e.target.value = "";
+  } finally {
+    isCompressingEdit = false;
+    document.getElementById("updateGiftBtn").disabled = false;
+  }
+});
+
+document.getElementById("editClearPhotoBtn").addEventListener("click", () => {
+  editPhotoData = "";
+  document.getElementById("editPhoto").value = "";
+  updatePreviewUI("editPreviewWrap", "editPreview", "editPhotoInfo", "");
+});
+
+document.getElementById("closeEditBtn").addEventListener("click", () => editDialog.close("cancel"));
+document.getElementById("cancelEditBtn").addEventListener("click", () => editDialog.close("cancel"));
+
+editDialog.addEventListener("close", () => {
+  editDialog.returnValue = "";
+  editingGiftId = null;
+});
+
+editForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (isCompressingEdit) {
+    alert("Photo is still optimizing. Please wait a second.");
+    return;
+  }
+  const g = gifts.find(x => x.id === editingGiftId);
+  if (!g) return;
+
+  const updatedName = document.getElementById("editName").value.trim();
+  const updatedPrice = Number(document.getElementById("editPrice").value);
+  const updatedQty = Math.max(1, Math.floor(Number(document.getElementById("editQuantity").value) || 1));
+  const updatedShop = document.getElementById("editShop").value.trim();
+
+  if (!updatedName || !updatedShop || !Number.isFinite(updatedPrice) || updatedPrice < 0) {
+    alert("Please enter valid gift name, shop name, and price.");
+    return;
+  }
+
+  const now = Date.now();
+  const updatedGift = normalizeGift({
+    ...g,
+    photo: editPhotoData,
+    name: updatedName,
+    category: document.getElementById("editCategory").value,
+    recipient: document.getElementById("editRecipient").value.trim(),
+    price: updatedPrice,
+    quantity: updatedQty,
+    shop: updatedShop,
+    location: document.getElementById("editLocation").value.trim(),
+    notes: document.getElementById("editNotes").value.trim(),
+    updatedAt: now,
+    istUpdated: formatIST(now)
+  });
+
+  try {
+    await saveDB(updatedGift);
+    gifts = gifts.map(x => (x.id === g.id ? updatedGift : x));
+    editDialog.close("saved");
+    render();
+  } catch {
+    alert("Unable to update gift. Browser storage may be full.");
+  }
+});
+
+/* ---------- Photo Lightbox Modal ---------- */
+const photoDialog = document.getElementById("photoDialog");
+
+function openPhotoModal(src, title) {
+  document.getElementById("zoomedImg").src = src;
+  document.getElementById("photoDialogTitle").textContent = title || "Gift Photo";
+  photoDialog.showModal();
+}
+
+document.getElementById("closePhotoBtn").addEventListener("click", () => photoDialog.close());
+photoDialog.addEventListener("close", () => {
+  photoDialog.returnValue = "";
+});
+
+/* Safari fallback for light-dismiss on photoDialog */
+if (!("closedBy" in HTMLDialogElement.prototype)) {
+  const outside = (e, dialog) => {
+    const r = dialog.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  let pressedOutside = false;
+  photoDialog.addEventListener("pointerdown", e => {
+    pressedOutside = outside(e, photoDialog);
+  });
+  photoDialog.addEventListener("pointerup", e => {
+    if (pressedOutside && outside(e, photoDialog)) photoDialog.close();
+  });
+}
+
+/* ---------- Render ---------- */
+function render() {
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  const cat = document.getElementById("categoryFilter").value;
+  const sort = document.getElementById("sort").value;
+  const filter = document.getElementById("filter").value;
+
+  let list = gifts.filter(g => {
+    const haystack = [g.name, g.shop, g.location, g.category, g.recipient, g.notes].join(" ").toLowerCase();
+    const matchText = !q || haystack.includes(q);
+    const matchCat = cat === "all" || g.category === cat;
+    const matchStatus =
+      filter === "all" ||
+      (filter === "shortlist" && g.shortlist) ||
+      (filter === "selected" && g.selected);
+    return matchText && matchCat && matchStatus;
+  });
+
+  if (sort === "low") list.sort((a, b) => a.price - b.price);
+  if (sort === "high") list.sort((a, b) => b.price - a.price);
+  if (sort === "totalLow") list.sort((a, b) => a.price * a.quantity - b.price * b.quantity);
+  if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name));
+  if (sort === "new") list.sort((a, b) => (b.createdAt || b.id) - (a.createdAt || a.id));
+
+  document.getElementById("total").textContent = gifts.length;
+  document.getElementById("lowest").textContent = gifts.length
+    ? money(Math.min(...gifts.map(g => g.price)))
+    : "₹0";
+
+  const selected = gifts.filter(g => g.selected);
+  const selectedUnits = selected.reduce((sum, g) => sum + (g.quantity || 1), 0);
+  const selectedGrandTotal = selected.reduce((sum, g) => sum + g.price * (g.quantity || 1), 0);
+
+  document.getElementById("selected").textContent = selected.length;
+  document.getElementById("stickyTotal").textContent = `Selected: ${money(selectedGrandTotal)}`;
+  document.getElementById("stickyCount").textContent =
+    `${selected.length} gift${selected.length === 1 ? "" : "s"} • ${selectedUnits} unit${selectedUnits === 1 ? "" : "s"}`;
+
+  const container = document.getElementById("giftList");
+  container.innerHTML = "";
+
+  if (!list.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = gifts.length
+      ? "No matching gifts found for your search/filter."
+      : "No gifts yet. Add your first gift above!";
+    container.appendChild(empty);
+  }
+
+  list.forEach(g => {
+    const qty = g.quantity || 1;
+    const lineTotal = g.price * qty;
+
+    const card = document.createElement("article");
+    card.className = "gift" + (g.selected ? " is-selected" : "");
+
+    const media = document.createElement("div");
+    media.className = "gift-media";
+    if (g.photo) {
+      const img = document.createElement("img");
+      img.src = g.photo;
+      img.alt = g.name;
+      img.loading = "lazy";
+      img.addEventListener("click", () => openPhotoModal(g.photo, g.name));
+      media.appendChild(img);
+    } else {
+      const noPhoto = document.createElement("div");
+      noPhoto.className = "no-photo";
+      noPhoto.textContent = "🎁 No photo added";
+      media.appendChild(noPhoto);
+    }
+    card.appendChild(media);
+
+    const title = document.createElement("h3");
+    title.textContent = g.name;
+    card.appendChild(title);
+
+    const priceRow = document.createElement("div");
+    priceRow.className = "price-row";
+
+    const priceEl = document.createElement("div");
+    priceEl.className = "price";
+    priceEl.textContent = money(g.price);
+    priceRow.appendChild(priceEl);
+
+    if (qty > 1) {
+      const subEl = document.createElement("span");
+      subEl.className = "line-subtotal";
+      subEl.textContent = `× ${qty} = ${money(lineTotal)}`;
+      priceRow.appendChild(subEl);
+    }
+    card.appendChild(priceRow);
+
+    const badges = document.createElement("div");
+    badges.className = "badges";
+    if (g.shortlist) {
+      const b = document.createElement("span");
+      b.className = "badge";
+      b.textContent = "♥ Shortlisted";
+      badges.appendChild(b);
+    }
+    if (g.selected) {
+      const b = document.createElement("span");
+      b.className = "badge green-badge";
+      b.textContent = "✓ Selected";
+      badges.appendChild(b);
+    }
+    if (g.recipient) {
+      const b = document.createElement("span");
+      b.className = "badge occasion-badge";
+      b.textContent = "🎯 " + g.recipient;
+      badges.appendChild(b);
+    }
+    if (badges.childNodes.length) card.appendChild(badges);
+
+    const details = document.createElement("p");
+    details.className = "muted gift-details";
+    const lines = [
+      `Category: ${g.category}`,
+      `Shop: ${g.shop}`,
+      `Location: ${g.location || "Not entered"}`
+    ];
+    if (g.recipient) lines.push(`For / Occasion: ${g.recipient}`);
+    if (g.notes) lines.push(`Notes: ${g.notes}`);
+    details.textContent = lines.join("\n");
+    card.appendChild(details);
+
+    const stamp = document.createElement("div");
+    stamp.className = "timestamp-line";
+    stamp.textContent =
+      `Added: ${getGiftCreatedLabel(g)}` +
+      (g.istUpdated ? `\nEdited: ${g.istUpdated}` : "");
+    stamp.style.whiteSpace = "pre-line";
+    card.appendChild(stamp);
+
+    const qtyRow = document.createElement("div");
+    qtyRow.className = "card-qty-row";
+    const qtyLabel = document.createElement("span");
+    qtyLabel.textContent = "Quantity";
+
+    const stepper = document.createElement("div");
+    stepper.className = "card-qty-stepper";
+
+    const minusBtn = document.createElement("button");
+    minusBtn.type = "button";
+    minusBtn.textContent = "−";
+    minusBtn.setAttribute("aria-label", `Decrease quantity for ${g.name}`);
+    minusBtn.disabled = qty <= 1;
+    minusBtn.addEventListener("click", () => changeCardQuantity(g.id, -1));
+
+    const qtyVal = document.createElement("strong");
+    qtyVal.textContent = String(qty);
+
+    const plusBtn = document.createElement("button");
+    plusBtn.type = "button";
+    plusBtn.textContent = "+";
+    plusBtn.setAttribute("aria-label", `Increase quantity for ${g.name}`);
+    plusBtn.addEventListener("click", () => changeCardQuantity(g.id, 1));
+
+    stepper.append(minusBtn, qtyVal, plusBtn);
+    qtyRow.append(qtyLabel, stepper);
+    card.appendChild(qtyRow);
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const fav = document.createElement("button");
+    fav.type = "button";
+    fav.className = g.shortlist ? "purple-soft" : "secondary";
+    fav.textContent = g.shortlist ? "♥ Saved" : "♡ Shortlist";
+    fav.addEventListener("click", () => toggleGiftField(g.id, "shortlist"));
+
+    const choose = document.createElement("button");
+    choose.type = "button";
+    choose.className = g.selected ? "green" : "secondary";
+    choose.textContent = g.selected ? "✓ Selected" : "Select";
+    choose.addEventListener("click", () => toggleGiftField(g.id, "selected"));
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "secondary";
+    editBtn.textContent = "✏️ Edit";
+    editBtn.addEventListener("click", () => openEditModal(g.id));
+
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "red";
+    del.textContent = "Delete";
+    del.addEventListener("click", () => removeGift(g.id));
+
+    actions.append(fav, choose, editBtn, del);
+    card.appendChild(actions);
+    container.appendChild(card);
+  });
+
+  const final = document.getElementById("finalList");
+  final.innerHTML = "";
+
+  if (!selected.length) {
+    final.textContent = "No gifts selected yet.";
+  } else {
+    selected.forEach(g => {
+      const qty = g.quantity || 1;
+      const lineTotal = g.price * qty;
+
+      const row = document.createElement("div");
+      row.className = "final-item";
+
+      const left = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = `✓ ${g.name} × ${qty}`;
+      const meta = document.createElement("div");
+      meta.className = "final-item-meta";
+      meta.textContent =
+        `${money(g.price)} each • ${g.shop}` +
+        (g.recipient ? ` • For: ${g.recipient}` : "");
+      left.append(title, meta);
+
+      const right = document.createElement("strong");
+      right.style.color = "var(--green)";
+      right.textContent = money(lineTotal);
+
+      row.append(left, right);
+      final.appendChild(row);
+    });
+  }
+
+  document.getElementById("finalTotal").textContent =
+    `Total (${selectedUnits} unit${selectedUnits === 1 ? "" : "s"}): ${money(selectedGrandTotal)}`;
+}
+
+["search", "categoryFilter", "sort", "filter"].forEach(id => {
+  document.getElementById(id).addEventListener("input", render);
+  document.getElementById(id).addEventListener("change", render);
+});
+
+document.getElementById("jumpFinalBtn").addEventListener("click", () => {
+  document.getElementById("finalSection").scrollIntoView({ behavior: "smooth" });
+});
+
+/* ---------- Exports, Share & Backup ---------- */
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+document.getElementById("exportCsvBtn").addEventListener("click", () => {
+  if (!gifts.length) {
+    alert("No gifts to export.");
+    return;
+  }
+
+  const rows = [
+    [
+      "Gift Name", "Category", "Recipient / Occasion", "Unit Price (INR)", "Quantity",
+      "Total Price (INR)", "Shop", "Location", "Notes", "Shortlisted", "Selected",
+      "Added (IST)", "Last Edited (IST)"
+    ],
+    ...gifts.map(g => {
+      const qty = g.quantity || 1;
+      return [
+        g.name,
+        g.category,
+        g.recipient || "",
+        g.price,
+        qty,
+        g.price * qty,
+        g.shop,
+        g.location || "",
+        g.notes || "",
+        g.shortlist ? "Yes" : "No",
+        g.selected ? "Yes" : "No",
+        getGiftCreatedLabel(g),
+        g.istUpdated || ""
+      ];
+    })
+  ];
+
+  const csv = rows.map(row =>
+    row.map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(",")
+  ).join("\r\n");
+
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+  downloadBlob(blob, "Gift_Market_Report.csv");
+});
+
+document.getElementById("shareSummaryBtn").addEventListener("click", async () => {
+  const target = gifts.filter(g => g.selected);
+  const listToShare = target.length ? target : gifts.filter(g => g.shortlist);
+  if (!listToShare.length) {
+    alert("Select or shortlist at least one gift first to share.");
+    return;
+  }
+
+  const header = target.length ? "🎁 Final Gift Selection" : "♥ Shortlisted Gifts";
+  const lines = listToShare.map((g, idx) => {
+    const qty = g.quantity || 1;
+    const total = g.price * qty;
+    return `${idx + 1}. ${g.name} × ${qty} = ${money(total)} (${money(g.price)} each at ${g.shop}${g.recipient ? `, For: ${g.recipient}` : ""})`;
+  });
+  const grandTotal = listToShare.reduce((s, g) => s + g.price * (g.quantity || 1), 0);
+  const text = `${header}\n${lines.join("\n")}\nTotal: ${money(grandTotal)}\nGenerated: ${formatIST()}`;
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "Gift Market List", text });
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  }
+
+  try {
+    await navigator.clipboard.writeText(text);
+    alert("Gift list copied to clipboard!");
+  } catch {
+    prompt("Copy your gift list:", text);
+  }
+});
+
+document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+document.getElementById("exportJsonBtn").addEventListener("click", () => {
+  if (!gifts.length) {
+    alert("No gifts to back up.");
+    return;
+  }
+  const payload = {
+    app: "GiftMarketTracker",
+    exportedAtIST: formatIST(),
+    gifts
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  downloadBlob(blob, `Gift_Backup_${Date.now()}.json`);
+});
+
+document.getElementById("importJsonBtn").addEventListener("click", () => {
+  document.getElementById("importJsonInput").click();
+});
+
+document.getElementById("importJsonInput").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file || !db) return;
+
+  try {
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    const incoming = Array.isArray(parsed) ? parsed : parsed.gifts;
+    if (!Array.isArray(incoming)) throw new Error("Invalid backup file format.");
+
+    let count = 0;
+    for (const raw of incoming) {
+      if (!raw || !raw.name || !raw.shop) continue;
+      const item = normalizeGift({ ...raw, id: raw.id || (Date.now() + Math.random()) });
+      await saveDB(item);
+      count++;
+    }
+    loadGifts();
+    alert(`Restored ${count} gift${count === 1 ? "" : "s"} into browser storage.`);
+  } catch (err) {
+    alert("Could not restore backup: " + (err.message || "Invalid JSON"));
+  }
+});
+</script>
+</body>
+</html>
